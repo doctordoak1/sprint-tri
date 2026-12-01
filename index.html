@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Sprint Tri Calendar</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sprint Tri">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#10202c">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f2f5f6;--card:#fff;--ink:#12202b;--mute:#667784;--line:#dbe3e8;--done:#0f9d8a;--run:#f26a1b;--bike:#1f6fd1;--str:#7a5cc7;--rest:#98a5ae;--brick:#0c8f7a;--race:#d99a00;--hd:#10202c;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d151c;--card:#16222c;--ink:#e8eef2;--mute:#8d9ead;--line:#243441;--hd:#0a1218}}
+:root[data-theme="dark"]{--bg:#0d151c;--card:#16222c;--ink:#e8eef2;--mute:#8d9ead;--line:#243441;--hd:#0a1218}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--hd);z-index:10}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--hd);color:#fff;padding:10px 14px 0}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h1{font:700 22px/1.1 "Barlow Semi Condensed",system-ui,sans-serif;margin:0;letter-spacing:.2px}
+.cnt{font:600 14px "Barlow Semi Condensed",system-ui,sans-serif;color:#b9c8d2;white-space:nowrap}
+.bar{height:6px;border-radius:3px;background:#2a3d4b;margin:8px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;background:#2fd0b5;width:0;transition:width .3s}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:0;border-radius:16px;padding:6px 12px;font:600 14px "Barlow Semi Condensed",system-ui,sans-serif;background:#223644;color:#c9d6de}
+nav button.on{background:#fff;color:#10202c}
+main{padding:12px 12px 60px;max-width:640px;margin:0 auto}
+.theme{margin:2px 2px 10px;color:var(--mute);font-size:14px}
+.wk{margin:16px 4px 6px;font:600 13px "Barlow Semi Condensed",system-ui,sans-serif;color:var(--mute)}
+.day{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);border-left:5px solid var(--c,var(--rest));background:var(--card);color:var(--ink);border-radius:12px;padding:10px 12px;margin:0 0 7px;font:inherit}
+.day .d{flex:none;width:42px;text-align:center;font:600 12px "Barlow Semi Condensed",system-ui,sans-serif;color:var(--mute);line-height:1.1}
+.day .d b{display:block;font-size:24px;color:var(--ink);font-weight:700}
+.day .t{flex:1;min-width:0}
+.day .m{font-weight:600}
+.day .s{font-size:13px;color:var(--mute);margin-top:1px}
+.chk{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:transparent;font-size:16px;font-weight:700}
+.day.done{opacity:.62}
+.day.done .m{text-decoration:line-through}
+.day.done .chk{background:var(--done);border-color:var(--done);color:#fff}
+.day.today{box-shadow:0 0 0 2px var(--bike)}
+.day.race{--c:var(--race);background:linear-gradient(90deg,rgba(217,154,0,.16),var(--card))}
+.tag{display:inline-block;font:700 11px "Barlow Semi Condensed",system-ui,sans-serif;background:var(--bike);color:#fff;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.note{margin:14px 2px;color:var(--mute);font-size:14px}
+.guide h2{font:700 18px "Barlow Semi Condensed",system-ui,sans-serif;margin:18px 0 4px}
+.guide p{margin:0 0 6px;font-size:15px}
+.guide button{margin-top:16px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:10px 14px;font:inherit}
+.guide .tip{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:14px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Sprint Tri · Race Jul 11</h1><span class="cnt" id="cnt"></span></div>
+  <div class="bar"><i id="fill"></i></div>
+  <nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<script>
+var S="Rest / recovery",W="Rest / easy walk",BR="Recovery / rest|Brick replaces long run",MON="Rest / upper body + core",FRI="Lower-body + calf/soleus/tibialis strength";
+var r=function(x){return"Run "+x+" mi easy|Lower-body strength"},h=function(x){return"Run "+x+" mi easy|Upper body + core"},t=function(x){return"Run "+x+" mi; controlled tempo only if ready|Upper body + core"},
+m=function(x){return"Echelon intervals "+x+" min|Moderate, not all-out"},c=function(x){return"Echelon intervals "+x+" min|Controlled intervals"},b=function(x){return"Bike intervals "+x+" min|Controlled intervals"},
+A=function(x){return"Echelon aerobic "+x+" min"},E=function(x){return"Echelon endurance "+x+" min"},l=function(x){return"Easy longer run "+x+" mi"},
+O="Outdoor ride if safe|45–60 min; else Echelon",EB="Easy bike 15–30 min|Controlled intervals";
+function w(d,tu,we,th,sa,su){return[d,[MON,tu,we,th,FRI,sa,su]]}
+var WEEKS=[
+w("11-30",r(1.5),m("30"),h(1.5),A("30–35"),S),w("12-07",r(1.75),m("30"),h(1.5),A("30–35"),S),
+w("12-14",r(1.75),m("30"),h(1.75),A("30–35"),S),w("12-21",r(1.5),m("30"),h(1.5),A("30–35"),S),
+w("12-28",r(2),m("30–35"),h(1.75),A("30–40"),S),w("01-04",r(2),m("30–35"),h(2),A("30–40"),S),
+w("01-11",r(2.25),m("30–35"),h(2),A("30–40"),S),w("01-18",r(2),m("30–35"),h(2),A("30–40"),S),
+w("01-25",r(2),c("35–40"),h(1.5),E("35–45"),l(1)),w("02-01",r(2),c("35–40"),h(2),E("35–45"),l(1)),
+w("02-08",r(2.25),c("35–40"),h(2),E("35–45"),l(1.25)),w("02-15",r(2),c("35–40"),h(2),E("35–45"),l(1)),
+w("02-22",r(2.5),c("40–45"),h(2),E("40–50"),l(1.5)),w("03-01",r(2.5),c("40–45"),h(2.25),E("40–50"),l(1.75)),
+w("03-08",r(2.75),c("40–45"),h(2.25),E("40–50"),l(2)),w("03-15",r(2.25),c("40–45"),h(2),E("40–50"),l(1.75)),
+w("03-22",r(2.75),b("40–50"),t(2.25),O,l(2)),w("03-29",r(3),b("40–50"),t(2.5),O,l(2)),
+w("04-05",r(3),b("40–50"),t(2.5),O,l(2.5)),w("04-12",r(2.5),b("40–50"),t(2),O,l(2.5)),
+w("04-19",r(3.25),b("45–50"),t(2.5),"Outdoor endurance 50–60 min",l(2.75)),
+w("04-26",r(3.5),b("45–50"),t(2.5),"Bike 40–45 min + 10-min easy brick",BR),
+w("05-03",r(3.5),b("45–50"),t(3),"Bike 50 min + 15-min easy brick",BR),
+w("05-10",r(3),b("45–50"),t(2.5),"Easy endurance ride 40–50 min",l(2.5)),
+w("05-17",r(3.5),b("45–60"),t(3),"11-mile bike + 1-mile easy brick",BR),
+w("05-24",r(3.5),b("45–60"),t(3.5),"11-mile bike + 2-mile easy brick",BR),
+w("05-31",r(4),b("45–60"),t(3.5),"11-mile bike + 2–2.5-mile brick",BR),
+w("06-07",r(3),b("45–60"),t(3),"11-mile bike + 2-mile controlled brick",BR),
+w("06-14",r(3.5),b("45–60"),t(3),"Peak: 11-mile bike + up to 2.5-mile brick",BR),
+w("06-21",r(2.5),EB,h(2.5),"Easy bike 30–40 min; no hard brick",W),
+w("06-28",r(2),EB,h(2),"Easy bike 30–40 min",W),
+["07-05",[MON,"Easy run 2 mi","Easy spin 15–20 min","Rest or 1-mi shakeout","Rest","Rest; bike check","RACE DAY|11-mi bike + 5K run|35:30 / 24:00 targets"]],
+["07-12",["Rest; prepare gear"]]
+];
+var MN=["January","February","March","April","May","June","July","August","September","October","November","December"],
+MS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],DN=["Mon","Tue","Wed","Thu","Fri","Sat","Sun"];
+var INFO={
+"2026-12":["Foundation: two easy runs; no speed.","Run easy; Echelon intervals + aerobic ride; lower-body strength Tuesday/Friday."],
+"2027-01":["Foundation: two easy runs; no speed.","Run easy; Echelon intervals + aerobic ride; lower-body strength Tuesday/Friday."],
+"2027-02":["Aerobic development: add a third short run only when ready.","Keep most runs easy. Relaxed strides only after several symptom-free weeks."],
+"2027-03":["Aerobic development: add a third short run only when ready.","Keep most runs easy. Relaxed strides only after several symptom-free weeks."],
+"2027-04":["Outdoor transition; introduce controlled running quality.","Use Canyon with road wheels outdoors when conditions are safe; Thursday tempo is controlled, not all-out."],
+"2027-05":["Race-specific work and gradual bike-to-run bricks.","Saturday bricks are easy and replace the Sunday long run on designated weeks."],
+"2027-06":["Peak training followed by taper.","Practice 11-mile outdoor rides and controlled bricks. Taper begins June 22."],
+"2027-07":["Taper and race week.","Race Sunday, July 11: 11-mile bike target 35:30; 5K run target 24:00."]};
+function pad(n){return(n<10?"0":"")+n}
+function iso(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())}
+var START="2026-12-01",END="2027-07-12",DAYS=[];
+WEEKS.forEach(function(wk){var p=wk[0].split("-"),mo=+p[0],y=mo>=11?2026:2027;
+ wk[1].forEach(function(txt,i){var d=new Date(y,mo-1,+p[1]+i),k=iso(d);if(k<START||k>END)return;
+  var a=txt.split("|"),mn=a[0],ty=/^RACE/.test(mn)?"race":/brick|^Peak/.test(mn+(a[1]||""))?"brick":/run|^Run/.test(mn)?"run":/^(Rest|Recovery)/.test(mn)?(/^Rest \/ upper/.test(mn)?"str":"rest"):/^Lower/.test(mn)?"str":"bike";
+  if(/^Rest;|^Rest$/.test(mn))ty="rest";
+  DAYS.push({k:k,d:d,i:i,main:mn,sub:a.slice(1).join(" · "),ty:ty,mon:k.slice(0,7)})})});
+var COL={run:"--run",bike:"--bike",str:"--str",rest:"--rest",brick:"--brick",race:"--race"};
+var done={},KEY="sprint-tri-2027-done";
+try{done=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){done={}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}}
+var months=[];DAYS.forEach(function(x){if(months.indexOf(x.mon)<0)months.push(x.mon)});
+var today=iso(new Date()),cur=months.indexOf(today.slice(0,7))>=0?today.slice(0,7):months[0];
+var nav=document.getElementById("nav"),main=document.getElementById("main");
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+function buildNav(){nav.innerHTML="";months.concat(["guide"]).forEach(function(mo){var bt=document.createElement("button");
+ bt.textContent=mo==="guide"?"Guide":MS[+mo.slice(5)-1]+(mo.slice(5)==="12"||mo.slice(5)==="01"?" ’"+mo.slice(2,4):"");
+ if(mo===cur)bt.className="on";bt.onclick=function(){cur=mo;render(true)};nav.appendChild(bt)})}
+function stats(){var n=Object.keys(done).filter(function(k){return done[k]&&DAYS.some(function(x){return x.k===k})}).length;
+ document.getElementById("cnt").textContent=n+" / "+DAYS.length+" done";document.getElementById("fill").style.width=(100*n/DAYS.length)+"%"}
+function render(scroll){buildNav();stats();
+ var on=nav.querySelector(".on");if(on)on.scrollIntoView({inline:"center",block:"nearest"});
+ if(cur==="guide"){guide();window.scrollTo(0,0);return}
+ var list=DAYS.filter(function(x){return x.mon===cur}),n=list.filter(function(x){return done[x.k]}).length,
+ h='<div class="theme"><b>'+MN[+cur.slice(5)-1]+" "+cur.slice(0,4)+"</b> — "+esc(INFO[cur][0])+" ("+n+"/"+list.length+")</div>",lastW="";
+ list.forEach(function(x){if(x.i===0||!lastW){var wd=new Date(x.d);wd.setDate(wd.getDate()-x.i);
+   if(x.i===0||lastW==="")h+='<div class="wk">Week of '+MS[wd.getMonth()]+" "+wd.getDate()+"</div>";lastW=1}
+  h+='<button class="day'+(done[x.k]?" done":"")+(x.k===today?" today":"")+(x.ty==="race"?" race":"")+'" data-k="'+x.k+'" style="--c:var('+COL[x.ty]+')">'+
+  '<span class="d">'+DN[x.i]+"<b>"+x.d.getDate()+'</b></span><span class="t"><div class="m">'+esc(x.main)+(x.k===today?'<span class="tag">Today</span>':"")+"</div>"+
+  (x.sub?'<div class="s">'+esc(x.sub)+"</div>":"")+'</span><span class="chk">✓</span></button>'});
+ h+='<div class="note">'+esc(INFO[cur][1])+"</div>";main.innerHTML=h;
+ main.querySelectorAll(".day").forEach(function(el){el.onclick=function(){var k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;save();el.classList.toggle("done");stats();
+  var n2=list.filter(function(x){return done[x.k]}).length;main.querySelector(".theme").lastChild.nodeValue=" ("+n2+"/"+list.length+")"}});
+ var tr=main.querySelector(".today");if(tr&&scroll!==false)tr.scrollIntoView({block:"center"});else window.scrollTo(0,0)}
+function guide(){main.innerHTML='<div class="guide">'+
+'<h2>Goals</h2><p>Race: 11-mile bike + 5K run, July 11, 2027. Bike 35:30 (about 18.6 mph). Run 24:00 (about 7:43/mile).</p>'+
+'<h2>Weekly rhythm</h2><p>Mon: Rest / upper body + core. Tue: Run + lower-body strength. Wed: Echelon intervals. Thu: Run + upper body/core. Fri: Lower-body + calf strength. Sat: Endurance bike or brick. Sun: Easy longer run or recovery.</p>'+
+'<h2>Workout guidance</h2><p>Easy runs: conversational effort; slower than your current pace is fine. Bike intervals: controlled hard efforts, not all-out. Endurance rides: comfortable aerobic effort. Echelon speed/calories do not directly predict outdoor speed. Brick: run immediately after cycling; keep early bricks easy. Outdoor riding depends on safe weather and road conditions.</p>'+
+'<h2>Strength & calf care</h2><p>Keep upper-body and core work as desired. Use two purposeful lower-body sessions weekly, emphasizing progressive straight-knee calf raises, bent-knee/soleus raises, tibialis raises, hamstrings, glutes, and single-leg stability. Office calf work should be light. Given the recurring strains, arrange a sports physical therapy assessment before adding speed or increasing run frequency.</p>'+
+'<h2>Flexibility</h2><p>This is a framework, not a quota. If calf pain is localized, changes your stride, or is worse the next morning, stop running and reduce or repeat the week. Do not make up missed workouts. On brick weeks, the Saturday brick replaces the Sunday long run. Arrive rested for race week. Running distances are approximate and conditional on calf tolerance; the first eight weeks use two short runs per week, and a third short run is introduced later only if you are symptom-free.</p>'+
+'<div class="tip">Tip: in Safari, tap Share → Add to Home Screen to launch this like an app. Progress is saved on this device in this browser, so mark days from the same home-screen icon.</div>'+
+'<button id="rst">Clear all completed days</button></div>';
+ document.getElementById("rst").onclick=function(){if(confirm("Clear all completed days?")){done={};save();stats();render()}}}
+render();
+</script>
+</body>
+</html>
