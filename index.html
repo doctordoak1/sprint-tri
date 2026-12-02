@@ -138,7 +138,7 @@ function render(scroll){buildNav();stats();
   '<span class="d">'+DN[x.i]+"<b>"+x.d.getDate()+'</b></span><span class="t"><div class="m">'+esc(x.main)+(x.k===today?'<span class="tag">Today</span>':"")+"</div>"+
   (x.sub?'<div class="s">'+esc(x.sub)+"</div>":"")+'</span><span class="chk">✓</span></button>'+noteHtml(x.k)+'</div>'});
  h+='<div class="note">'+esc(INFO[cur][1])+"</div>";main.innerHTML=h;
- main.querySelectorAll(".row").forEach(function(rw){var el=rw.parentNode;rw.onclick=function(){var k=el.dataset.k;if(done[k])delete done[k];else done[k]=1;save();el.classList.toggle("done");stats();
+ main.querySelectorAll(".row").forEach(function(rw){var el=rw.parentNode;rw.onclick=function(){var k=el.dataset.k;if(done[k])delete done[k];else done[k]=new Date().toISOString();save();el.classList.toggle("done");stats();
   var n2=list.filter(function(x){return done[x.k]}).length;main.querySelector(".theme").lastChild.nodeValue=" ("+n2+"/"+list.length+")"}});
  wireNotes();var tr=main.querySelector(".today");if(tr&&scroll!==false)tr.scrollIntoView({block:"center"});else window.scrollTo(0,0)}
 var notes={},NK="sprint-tri-2027-notes";
@@ -150,6 +150,13 @@ function openNote(b){var k=b.dataset.k,ta=document.createElement("textarea");ta.
  b.replaceWith(ta);ta.focus();
  ta.oninput=function(){if(ta.value.trim())notes[k]=ta.value;else delete notes[k];saveNotes()};
  ta.onblur=function(){var tmp=document.createElement("div");tmp.innerHTML=noteHtml(k);var nb=tmp.firstChild;ta.replaceWith(nb);nb.onclick=function(){openNote(nb)}}}
+function csv(){var q=function(s){return '"'+String(s==null?"":s).replace(/"/g,'""')+'"'},rows=[["Date","Day","Workout","Details","Completed","Marked complete at","Note"]];
+DAYS.forEach(function(x){var v=done[x.k];rows.push([x.k,DN[x.i],x.main,x.sub,v?"Yes":"No",typeof v==="string"?v:"",notes[x.k]||""])});
+return rows.map(function(r){return r.map(q).join(",")}).join("\r\n")}
+function exportCsv(){var txt="\ufeff"+csv(),name="sprint-tri-log-"+today+".csv";
+ try{var f=new File([txt],name,{type:"text/csv"});if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f],title:name}).catch(function(){});return}}catch(e){}
+ try{var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([txt],{type:"text/csv"}));a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){alert("Export isn’t available here. Try Copy CSV.")}}
+function copyCsv(){try{navigator.clipboard.writeText(csv()).then(function(){alert("CSV copied")},function(){alert("Couldn’t copy")})}catch(e){alert("Couldn’t copy")}}
 function guide(){main.innerHTML='<div class="guide">'+
 '<h2>Goals</h2><p>Race: 11-mile bike + 5K run, July 11, 2027. Bike 35:30 (about 18.6 mph). Run 24:00 (about 7:43/mile).</p>'+
 '<h2>Weekly rhythm</h2><p>Mon: Rest / upper body + core. Tue: Run + lower-body strength. Wed: Echelon intervals. Thu: Run + upper body/core. Fri: Lower-body + calf strength. Sat: Endurance bike or brick. Sun: Easy longer run or recovery.</p>'+
@@ -157,8 +164,9 @@ function guide(){main.innerHTML='<div class="guide">'+
 '<h2>Strength & calf care</h2><p>Keep upper-body and core work as desired. Use two purposeful lower-body sessions weekly, emphasizing progressive straight-knee calf raises, bent-knee/soleus raises, tibialis raises, hamstrings, glutes, and single-leg stability. Office calf work should be light. Given the recurring strains, arrange a sports physical therapy assessment before adding speed or increasing run frequency.</p>'+
 '<h2>Flexibility</h2><p>This is a framework, not a quota. If calf pain is localized, changes your stride, or is worse the next morning, stop running and reduce or repeat the week. Do not make up missed workouts. On brick weeks, the Saturday brick replaces the Sunday long run. Arrive rested for race week. Running distances are approximate and conditional on calf tolerance; the first eight weeks use two short runs per week, and a third short run is introduced later only if you are symptom-free.</p>'+
 '<div class="tip">Tip: in Safari, tap Share → Add to Home Screen to launch this like an app. Progress and notes are saved on this device in this browser, so use the same home-screen icon each time.</div>'+
+'<h2>Export</h2><p>Every day with its completion status, the time you marked it complete, and your notes, as a CSV file.</p><button id="exp">Export CSV</button> <button id="cpy">Copy CSV</button><br>'+
 '<button id="rst">Clear all completed days</button></div>';
- document.getElementById("rst").onclick=function(){if(confirm("Clear all completed days?")){done={};save();stats();render()}}}
+ document.getElementById("rst").onclick=function(){if(confirm("Clear all completed days?")){done={};save();stats();render()}};document.getElementById("exp").onclick=exportCsv;document.getElementById("cpy").onclick=copyCsv}
 render();
 </script>
 </body>
